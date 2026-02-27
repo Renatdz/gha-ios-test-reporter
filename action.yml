@@ -1,0 +1,42 @@
+name: iOS Test Reporter
+description: >
+  Reports iOS unit test results with flaky detection, crash classification,
+  delta comparison vs base branch, and xcresult crash stack enrichment.
+
+inputs:
+  junit_path:
+    description: Path to raw JUnit XML from xcresultparser (before dedup)
+    required: true
+  xcresult_path:
+    description: Path to .xcresult bundle for crash stack trace extraction
+    required: false
+    default: ''
+  github_token:
+    description: GitHub token with checks:write and pull-requests:write permissions
+    required: true
+  check_name:
+    description: Name for the GitHub Check Run
+    required: false
+    default: 'iOS Test Results'
+  slow_test_threshold_seconds:
+    description: Duration threshold (seconds) to flag a test as slow
+    required: false
+    default: '5.0'
+  max_slow_tests:
+    description: Maximum number of slow tests to show in the report
+    required: false
+    default: '10'
+
+runs:
+  using: composite
+  steps:
+    - name: Run iOS Test Reporter
+      shell: bash
+      run: python3 "${{ github.action_path }}/reporter.py"
+      env:
+        INPUT_JUNIT_PATH: ${{ inputs.junit_path }}
+        INPUT_XCRESULT_PATH: ${{ inputs.xcresult_path }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github_token }}
+        INPUT_CHECK_NAME: ${{ inputs.check_name }}
+        INPUT_SLOW_TEST_THRESHOLD_SECONDS: ${{ inputs.slow_test_threshold_seconds }}
+        INPUT_MAX_SLOW_TESTS: ${{ inputs.max_slow_tests }}
